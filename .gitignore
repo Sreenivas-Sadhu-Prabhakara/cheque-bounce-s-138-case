@@ -7,3 +7,4 @@ cheque-case-data.json
 # built binaries
 /cheque-case
 /cheque-bounce-s-138-case
+.tmp/

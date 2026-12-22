@@ -60,7 +60,7 @@
 
         <h2>The rule it implements</h2>
         <p><b>Section 138 of the Negotiable Instruments Act, 1881</b> makes the dishonour of a cheque for insufficiency of funds an offence — but only if three conditions in the proviso are met, in order:</p>
-        <pre><code>(a)  the cheque was presented to the bank within six months of the
+        <pre tabindex="0"><code>(a)  the cheque was presented to the bank within six months of the
      date on which it is drawn, or within the period of its validity,
      whichever is EARLIER;
 
@@ -71,11 +71,11 @@
 (c)  the drawer failed to pay within FIFTEEN DAYS of receiving that
      notice.</code></pre>
         <p>The offence is complete on the day after those fifteen days expire unpaid. That day is the cause of action — and <b>section 142(1)(b)</b> then gives:</p>
-        <pre><code>complaint filed within ONE MONTH of the date on which the cause of
+        <pre tabindex="0"><code>complaint filed within ONE MONTH of the date on which the cause of
 action arises under clause (c) of the proviso to section 138</code></pre>
         <p><b>One month, not thirty days.</b> Section 3(35) of the General Clauses Act, 1897 makes that a month reckoned by the British calendar, which is 28, 29, 30 or 31 days long. The difference is not academic: a cause of action arising on 1 February 2023 gives a complaint deadline of 1 March, while thirty days computes 3 March — two days out of time, and the complaint is barred. This tool counts calendar months and clamps to the end of the month, so one month from 31 January is 28 or 29 February and never 2 March.</p>
         <p>The day a period runs <i>from</i> is excluded, under section 9 of the General Clauses Act. The one-month period is reckoned from the day after the fifteen days expire, which is the reckoning in <i>Econ Antri Ltd v. Rom Industries Ltd</i>, (2014) 11 SCC 769 — a three-judge bench affirming <i>Saketh India Ltd v. India Securities Ltd</i>, (1999) 3 SCC 1. Here is the whole chain on one worked example:</p>
-        <pre><code>cheque dated                          01 December 2023
+        <pre tabindex="0"><code>cheque dated                          01 December 2023
 last day it was payable               01 March 2024      (+3 months)
 return memo dated                     22 December 2023
 last day to serve the demand notice   21 January 2024    (+30 days)
@@ -91,7 +91,7 @@ civil suit on the cheque              22 December 2026   (+3 years)</code></pre>
 
         <h2>Install &amp; run</h2>
         <p>One binary, standard library only, no dependencies to install and no build step beyond Go itself.</p>
-        <pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/cheque-bounce-s-138-case.git
+        <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/cheque-bounce-s-138-case.git
 cd cheque-bounce-s-138-case
 
 # run it straight away
