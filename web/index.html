@@ -95,6 +95,16 @@
               <label for="drawerAddress">Drawer's address <span class="hint">as on the cheque and the bank's records</span></label>
               <div class="inp"><input type="text" id="drawerAddress" autocomplete="off"></div>
             </div>
+            <div class="row2">
+              <div class="field">
+                <label for="drawerEmail">Drawer's e-mail <span class="hint">goes with the complaint</span></label>
+                <div class="inp"><input type="text" id="drawerEmail" inputmode="email" autocomplete="off" spellcheck="false"></div>
+              </div>
+              <div class="field">
+                <label for="drawerPhone">Drawer's mobile or WhatsApp</label>
+                <div class="inp"><input type="text" id="drawerPhone" inputmode="tel" autocomplete="off"></div>
+              </div>
+            </div>
 
             <div class="field">
               <label for="payeeName">Payee <span class="hint">your client, the complainant</span></label>
@@ -158,12 +168,12 @@
                 <input type="date" id="noticeSentDate">
               </div>
               <div class="field">
-                <label for="noticeServedDate">Received by the drawer <span class="hint">once the A/D card proves it</span></label>
+                <label for="noticeServedDate">Received by the drawer <span class="hint">once the proof of delivery shows it</span></label>
                 <input type="date" id="noticeServedDate">
               </div>
             </div>
             <div class="field">
-              <label for="noticeMode">How the notice went <span class="hint">registered post with A/D, speed post, courier</span></label>
+              <label for="noticeMode">How the notice went <span class="hint">as the receipt shows: Speed Post, courier; registered post only before 1 September 2025</span></label>
               <div class="inp"><input type="text" id="noticeMode" autocomplete="off"></div>
             </div>
 
@@ -337,7 +347,7 @@
             <li><b>Presentation — s.138 proviso (a).</b> The cheque must reach the bank within six months of its date or within its validity, whichever expires first. Since the Reserve Bank reduced cheque validity to three months in 2012, the three months is normally the operative limit.</li>
             <li><b>Demand notice — s.138 proviso (b).</b> A written demand for the cheque amount must be given to the drawer within thirty days of the payee receiving the bank's information about the return. The tool counts from the memo date, which is the earliest that window can close.</li>
             <li><b>The drawer's fifteen days — s.138 proviso (c).</b> From the drawer's receipt of the notice. The offence is complete only on the day after they expire unpaid, and that day is the cause of action.</li>
-            <li><b>The complaint — s.142(1)(b).</b> One <i>calendar</i> month from the cause of action. Not thirty days: a cause of action arising on 1 February gives a deadline of 1 March, while thirty days would compute 3 March and file out of time.</li>
+            <li><b>The complaint — s.142(1)(b).</b> One <i>calendar</i> month from the cause of action. Not thirty days: a cause of action arising on 1 February gives a deadline of 1 March, while thirty days would compute 3 March and file out of time. Since 1 November 2025 a synopsis goes at the top of the file, and the drawer's e-mail address and mobile or WhatsApp number go with it on affidavit: <i>Sanjabij Tari v. Kishore S. Borcar</i>, 2025 INSC 1158.</li>
             <li><b>The civil suit — Limitation Act, 1963.</b> Three years from the dishonour. It is on the page because a missed criminal window is not necessarily a lost debt.</li>
           </ol>
           <p>Where the notice has gone out but the acknowledgement has not come back, service is a guess — and if the drawer in fact received it sooner than assumed, the complaint window closes sooner too. So the tool also computes the deadline on the assumption that the notice arrived the day it was posted, and tells you to work to that. Filing by it is in time whatever the court later finds about service.</p>

@@ -182,8 +182,12 @@ func DemandNotice(o Office, c Case, cas Cascade, asOf Day) string {
 	words := AmountInWords(c.Amount)
 	payee := Or(c.PayeeName, "[ your client's full name ]")
 
-	d.line("BY REGISTERED POST WITH ACKNOWLEDGEMENT DUE")
-	d.line("AND BY SPEED POST")
+	if registeredPostOpen(c.NoticeSentDate, asOf) {
+		d.line("BY REGISTERED POST WITH ACKNOWLEDGEMENT DUE")
+		d.line("AND BY SPEED POST")
+	} else {
+		d.line("BY SPEED POST WITH PROOF OF DELIVERY AND ACKNOWLEDGEMENT")
+	}
 	d.blank()
 	if o.Firm != "" {
 		d.line(o.Firm)
@@ -282,7 +286,7 @@ func DemandNotice(o Office, c Case, cas Cascade, asOf Day) string {
 	d.rule()
 	d.line("BEFORE YOU SEND THIS")
 	d.rule()
-	for _, l := range noticeChecklist(c, cas) {
+	for _, l := range noticeChecklist(c, cas, asOf) {
 		d.wrapped("  - ", strings.TrimSpace(l))
 	}
 	d.footer()
@@ -291,14 +295,18 @@ func DemandNotice(o Office, c Case, cas Cascade, asOf Day) string {
 
 // noticeChecklist is the short list of things that most often go wrong with a
 // section 138 notice, in the order they go wrong.
-func noticeChecklist(c Case, cas Cascade) []string {
+func noticeChecklist(c Case, cas Cascade, asOf Day) []string {
 	notice, _ := cas.Step("notice")
+	post := "Post it by Speed Post, and ask at the counter for delivery to the addressee only, with proof of delivery and acknowledgement. Registered Post ended as a separate service on " + RegisteredPostEnded.Pretty() + ". Keep the receipt, the tracking printout and the proof of delivery. They are the proof of service the whole case stands on."
+	if registeredPostOpen(c.NoticeSentDate, asOf) {
+		post = "Post it by registered post with acknowledgement due AND by speed post, and keep the receipts, the tracking printouts and the acknowledgement card. Those receipts are the proof of service the whole case stands on."
+	}
 	out := []string{
 		fmt.Sprintf("Post it by %s. That is the thirty days in clause (b) counted from the memo date, which is the earliest the window can close.", notice.Due.Pretty()),
 		"Check that the amount demanded is exactly the amount of the cheque. A notice that demands more — interest, costs, other invoices — risks being read as not making the demand clause (b) requires. Claim the extras in the complaint and in the civil suit, not here.",
 		"Check the drawer's address against the cheque, the bank's records and the latest correspondence. Send it to every address you have, and to the registered office as well if the drawer is a company.",
 		"Where the drawer is a company, firm or LLP, name the company as the first addressee and name the signatories and the persons in charge separately — section 141 reaches them, but only if they are put on notice and arraigned.",
-		"Post it by registered post with acknowledgement due AND by speed post, and keep the receipts, the tracking printouts and the acknowledgement card. Those receipts are the proof of service the whole case stands on.",
+		post,
 		"Attach nothing that contradicts the notice, and keep an office copy signed and dated.",
 	}
 	if c.MemoReason == "" {
@@ -501,6 +509,11 @@ func ComplaintParticulars(o Office, c Case, cas Cascade, asOf Day) string {
 	d.kv("    Complainant's address", Or(oneLine(c.PayeeAddress), "[ ]"))
 	d.kv("    Accused (drawer)", Or(c.DrawerName, "[ ]"))
 	d.kv("    Accused's address", Or(oneLine(c.DrawerAddress), "[ ]"))
+	d.kv("    Accused's e-mail", Or(c.DrawerEmail, "[ ]"))
+	d.kv("    Accused's mobile/WhatsApp", Or(c.DrawerPhone, "[ ]"))
+	if needsSynopsis(c.ComplaintFiledDate, asOf) {
+		d.wrapped("    ", "The Supreme Court requires the complainant to give the accused's e-mail address and mobile or WhatsApp number when filing, with an affidavit that they belong to the accused, because summons also goes out electronically: "+synopsisCase+".")
+	}
 	d.wrapped("    ", "Section 142(1)(a) requires the complaint to be made in writing by the payee or the holder in due course. Where the accused is a company, firm or LLP, section 141 reaches the persons in charge of and responsible for the conduct of its business and the signatory, who must be named and arraigned separately, with the averment that they were in charge at the material time.")
 	d.blank()
 
@@ -525,7 +538,10 @@ func ComplaintParticulars(o Office, c Case, cas Cascade, asOf Day) string {
 
 	d.line("5.  THE DEMAND NOTICE")
 	d.kvd("    Despatched on", c.NoticeSentDate)
-	d.kv("    Mode", Or(c.NoticeMode, "[ registered post with A/D, speed post, courier, email ]"))
+	d.kv("    Mode", Or(c.NoticeMode, "[ Speed Post, courier, email — as the receipt shows ]"))
+	if !c.NoticeSentDate.IsZero() && !registeredPostOpen(c.NoticeSentDate, asOf) && strings.Contains(strings.ToLower(c.NoticeMode), "regist") {
+		d.wrapped("    ", "CHECK THE MODE: Registered Post ended as a separate service on "+RegisteredPostEnded.Pretty()+", before this notice went out. Record the service printed on the receipt.")
+	}
 	d.kvd("    Received by the drawer on", c.NoticeServedDate)
 	if cas.ServiceBasis == "deemed" {
 		d.wrapped("    ", fmt.Sprintf("Service is not yet proved. The dates below assume receipt on %s, being despatch plus %d days in the post — this tool's assumption, not a statutory period. Section 27 of the General Clauses Act, 1897 raises a presumption of service where the notice was properly addressed, prepaid and posted; the drawer may rebut it.", cas.ServiceDate.Pretty(), cas.Periods.DeemedServiceDays))
@@ -569,9 +585,22 @@ func ComplaintParticulars(o Office, c Case, cas Cascade, asOf Day) string {
 	d.wrapped("    ", "Section 145(1): the complainant's evidence may be given on affidavit, and read in evidence in any inquiry, trial or other proceeding, subject to section 145(2). Section 146: the bank's slip or memo bearing the official mark denoting dishonour raises a presumption of dishonour unless the contrary is proved. Section 139: unless the contrary is proved, it is presumed that the holder received the cheque for the discharge of a debt or other liability.")
 	d.blank()
 
+	if needsSynopsis(c.ComplaintFiledDate, asOf) {
+		d.wrapped("    ", "Summons: the complainant also serves the accused directly (dasti) and files an affidavit of service. A false affidavit exposes the complainant to action by the court: "+synopsisCase+".")
+		d.blank()
+	}
+
 	d.line("10. ANNEXURES")
-	for _, item := range annexures(c) {
+	for _, item := range annexures(c, asOf) {
 		d.wrapped("    - ", item)
+	}
+	if needsSynopsis(c.ComplaintFiledDate, asOf) {
+		d.blank()
+		d.line("11. THE SYNOPSIS")
+		d.wrapped("    ", "Goes immediately after the index, before the complaint itself. The Supreme Court set these headings. Parts 1 to 8 of this sheet hold most of the facts; the account number, the tracking number, any reply by the accused and any other pending complaint have to be added.")
+		for _, h := range synopsisHeadings {
+			d.wrapped("    ", h)
+		}
 	}
 
 	if !cas.FileBy.IsZero() {
@@ -596,7 +625,7 @@ func AnnexureChecklist(o Office, c Case, cas Cascade, asOf Day) string {
 	d.blank()
 	d.wrapped("", "Tick each one as it goes on the file. The items marked ESSENTIAL are the ones a complaint under section 138 is routinely dismissed for want of.")
 	d.blank()
-	for i, item := range annexures(c) {
+	for i, item := range annexures(c, asOf) {
 		d.numbered(i+1, "[ ] "+item)
 	}
 	d.blank()
@@ -610,13 +639,25 @@ func AnnexureChecklist(o Office, c Case, cas Cascade, asOf Day) string {
 	return d.String()
 }
 
-func annexures(c Case) []string {
-	items := []string{
-		"ESSENTIAL — the original cheque no. " + Or(c.ChequeNo, "[ ]") + ", and a legible copy for the record.",
-		"ESSENTIAL — the original bank return or dishonour memo dated " + c.MemoDate.Pretty() + ", bearing the bank's mark and the reason for return.",
-		"ESSENTIAL — the office copy of the demand notice, signed and dated " + c.NoticeSentDate.Pretty() + ".",
-		"ESSENTIAL — the postal receipts for the registered post and the speed post, with the article numbers legible.",
-		"ESSENTIAL — the acknowledgement card, the delivery or tracking record, or the returned unclaimed envelope with the postal endorsement intact. Do not open a returned envelope.",
+func annexures(c Case, asOf Day) []string {
+	receipts := "ESSENTIAL — the Speed Post receipt, with the article number legible."
+	delivery := "ESSENTIAL — the proof of delivery or acknowledgement, the tracking record, or the returned unclaimed envelope with the postal endorsement intact. Do not open a returned envelope."
+	if registeredPostOpen(c.NoticeSentDate, asOf) {
+		receipts = "ESSENTIAL — the postal receipts for the registered post and the speed post, with the article numbers legible."
+		delivery = "ESSENTIAL — the acknowledgement card, the delivery or tracking record, or the returned unclaimed envelope with the postal endorsement intact. Do not open a returned envelope."
+	}
+	var items []string
+	if needsSynopsis(c.ComplaintFiledDate, asOf) {
+		items = append(items,
+			"REQUIRED AT FILING — the synopsis of the complaint, placed immediately after the index and before the complaint, under the headings the Supreme Court set in "+synopsisCase+". Every court had to apply this by "+SynopsisFrom.Pretty()+".",
+			"REQUIRED AT FILING — the accused's e-mail address and mobile or WhatsApp number, with the complainant's affidavit that they belong to the accused.")
+	}
+	items = append(items,
+		"ESSENTIAL — the original cheque no. "+Or(c.ChequeNo, "[ ]")+", and a legible copy for the record.",
+		"ESSENTIAL — the original bank return or dishonour memo dated "+c.MemoDate.Pretty()+", bearing the bank's mark and the reason for return.",
+		"ESSENTIAL — the office copy of the demand notice, signed and dated "+c.NoticeSentDate.Pretty()+".",
+		receipts,
+		delivery,
 		"ESSENTIAL — the complainant's affidavit under section 145(1) of the Negotiable Instruments Act, 1881.",
 		"The documents that establish the debt the cheque was given for: invoices, the ledger or statement of account, the agreement, the delivery records, the loan papers.",
 		"The complainant's bank statement or pass book showing the cheque being presented and returned.",
@@ -624,7 +665,7 @@ func annexures(c Case) []string {
 		"Where the accused is a company, firm or LLP: the master data or registration particulars showing the registered office and the directors or partners, as on the date of the cheque.",
 		"Vakalatnama, and the list of dates and events.",
 		"A copy of this deadline schedule, so the limitation position on the file is on the file.",
-	}
+	)
 	if c.NoticeMode != "" {
 		items = append(items, "Proof of the additional mode used ("+c.NoticeMode+"): the courier's delivery record, or the sent copy and delivery report of the email.")
 	}

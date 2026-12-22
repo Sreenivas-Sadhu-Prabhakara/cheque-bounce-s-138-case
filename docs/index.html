@@ -135,7 +135,7 @@ go build -o cheque-case .
         </div>
         <div class="feat">
           <h3>Complaint particulars</h3>
-          <p>The parties, the cheque, the limitation working line by line, the jurisdiction limb under s.142(2), the relief including s.143A interim compensation, and the annexures. For your advocate to draft from.</p>
+          <p>The parties, the cheque, the limitation working line by line, the jurisdiction limb under s.142(2), the relief including s.143A interim compensation, the annexures, and the headings of the synopsis that goes at the top of the file. For your advocate to draft from.</p>
         </div>
         <div class="feat">
           <h3>Reminders in your own diary</h3>
@@ -169,10 +169,10 @@ go build -o cheque-case .
           <li>Run the binary and enter your own name, enrolment number and office details once.</li>
           <li>Check the periods against the Act as it stands today. They are the figures in force at the time of writing, and they are yours to correct.</li>
           <li>The day a return memo arrives, open the tool and enter the cheque and the memo date. The deadline to serve the notice appears immediately.</li>
-          <li>Print the demand notice, read it against the file, put it on your letterhead and send it by registered post with acknowledgement due and by speed post. Keep the receipts.</li>
+          <li>Print the demand notice, read it against the file, put it on your letterhead and send it by Speed Post with proof of delivery and acknowledgement. Keep the receipt. Registered Post ended as a separate service on 1 September 2025; for a notice posted before that, the documents still ask for the registered-post receipts.</li>
           <li>Record the date it went out. Download the calendar file and import it, so the complaint deadline is in your diary with alarms before it.</li>
           <li>When the acknowledgement comes back, record the real date of service. Every date after it recomputes, and the tool stops guessing.</li>
-          <li>Print the complaint particulars and the file checklist, collect the annexures, and file well before the date the tool tells you to work to.</li>
+          <li>Print the complaint particulars and the file checklist, write the synopsis, collect the annexures, and file well before the date the tool tells you to work to.</li>
         </ol>
 
         <details class="assumptions">
@@ -183,7 +183,8 @@ go build -o cheque-case .
             <li><b>Complaint: 1 calendar month</b> — s.142(1)(b), from the date the cause of action arises. A month of the British calendar under s.3(35) of the General Clauses Act, 1897, not thirty days.</li>
             <li><b>Cheque validity: 3 months</b> — Reserve Bank of India directions effective 1 April 2012, which reduced the validity of a cheque, draft, pay order or banker's cheque from six months to three.</li>
             <li><b>Presentation: 6 months</b> — the other limb of s.138 proviso (a). The proviso takes whichever of the two expires first, so for an ordinary cheque the three-month validity governs.</li>
-            <li><b>Assumed days in the post: 7</b> — <b>not a statutory period.</b> It is this tool's working assumption for a notice sent by registered or speed post while the date of actual receipt is unknown, and it is replaced by the real date the moment you record it.</li>
+            <li><b>Assumed days in the post: 7</b> — <b>not a statutory period.</b> It is this tool's working assumption for a notice sent by post while the date of actual receipt is unknown, and it is replaced by the real date the moment you record it.</li>
+            <li><b>Synopsis with the complaint</b> — for a complaint filed from 1 November 2025, the date by which every court had to apply <i><a href="https://indiankanoon.org/doc/198100584/">Sanjabij Tari v. Kishore S. Borcar</a></i>, 2025 INSC 1158. The complainant also gives the accused's e-mail address and mobile or WhatsApp number, with an affidavit that they belong to the accused.</li>
             <li><b>Civil suit: 3 years</b> — Limitation Act, 1963. The article that applies turns on the instrument and the pleading; confirm it with your advocate.</li>
             <li><b>Sentence and compensation:</b> s.138 — up to two years' imprisonment, or a fine up to twice the cheque amount, or both. s.143A — interim compensation up to 20% of the cheque amount. s.148 — a deposit of at least 20% on an appeal against conviction. s.147 — the offence is compoundable.</li>
             <li>Every one of these is a named constant in <code>internal/s138</code> and a field in the tool. Change one and the whole docket recomputes, and every printed document states the figures it used.</li>

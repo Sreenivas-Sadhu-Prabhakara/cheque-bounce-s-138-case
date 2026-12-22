@@ -3,44 +3,6 @@
 (function () {
   "use strict";
 
-  /* ---------------- theme ---------------- */
-
-  var root = document.documentElement;
-
-  function storedTheme() {
-    try { return localStorage.getItem("omsme-theme"); } catch (e) { return null; }
-  }
-
-  function currentTheme() {
-    var set = root.getAttribute("data-theme");
-    if (set) return set;
-    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-  }
-
-  function paintThemer(button) {
-    if (!button) return;
-    var dark = currentTheme() === "dark";
-    button.textContent = dark ? "☀ Light" : "☾ Dark";
-    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-  }
-
-  function wireTheme() {
-    var button = document.querySelector("[data-themer]");
-    if (!button) return;
-    paintThemer(button);
-    button.addEventListener("click", function () {
-      var next = currentTheme() === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("omsme-theme", next); } catch (e) { /* private window */ }
-      paintThemer(button);
-    });
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
-        if (!storedTheme()) paintThemer(button);
-      });
-    }
-  }
-
   /* ---------------- helpers ---------------- */
 
   function $(id) { return document.getElementById(id); }
@@ -154,6 +116,8 @@
     ["chequeDate", "chequeDate", true],
     ["drawerName", "drawerName", false],
     ["drawerAddress", "drawerAddress", false],
+    ["drawerEmail", "drawerEmail", false],
+    ["drawerPhone", "drawerPhone", false],
     ["payeeName", "payeeName", false],
     ["payeeAddress", "payeeAddress", false],
     ["consideration", "consideration", false],
@@ -523,7 +487,6 @@
 
   /* ---------------- start ---------------- */
 
-  wireTheme();
   wireDocCard();
   $("caseForm").addEventListener("submit", submitCase);
   $("settingsForm").addEventListener("submit", submitSettings);

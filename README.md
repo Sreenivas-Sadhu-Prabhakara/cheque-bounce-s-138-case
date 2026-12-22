@@ -14,7 +14,7 @@ Enter one cheque at a time: the cheque and its date and amount, the drawer and t
 
 - **the whole cascade** per case — the last day the cheque was presentable, the last day to serve the demand notice, the day the drawer's fifteen days expire, the day the cause of action arises, the last day to file the complaint, and the civil limitation date — each with the provision it comes from and the arithmetic that produced it;
 - **one date to work to**, where the law or the date of service admits two readings: the earlier deadline leads and the outer limit sits beside it;
-- **printable documents** — the statutory demand notice under clause (b) of the proviso to section 138, the deadline schedule, a complaint particulars sheet for an advocate to draft from, and a case-file checklist;
+- **printable documents** — the statutory demand notice under clause (b) of the proviso to section 138, the deadline schedule, a complaint particulars sheet for an advocate to draft from, with the headings of the synopsis the Supreme Court requires, and a case-file checklist;
 - **reminders you keep yourself** — an iCalendar file of the live deadlines with alarms at fourteen, seven, three and one day, which you download and import into your own calendar;
 - **the docket at a glance** — the nearest deadline anywhere, how many cases fall due within a week, how many have a window already closed.
 
@@ -85,7 +85,16 @@ Two further things the tool does because the law makes them matter:
 | Interim compensation | up to 20% of the cheque | s.143A (inserted 2018) |
 | Appeal deposit | at least 20% | s.148 (inserted 2018) |
 
-Every one of these is a named constant in `internal/s138/periods.go`, carrying the provision it comes from, and **every one is overridable in the tool**. The notice period was fifteen days until the 2002 amendment; set it and the whole docket recomputes, and every printed document states the figures it used. **These periods can change.** Confirm the current figures, and your own facts, with an advocate.
+Two rules of practice changed in 2025. The documents pick the wording by the date of the notice or the filing:
+
+| Rule | From | Before | Source |
+| --- | --- | --- | --- |
+| The notice goes by Speed Post with proof of delivery and acknowledgement | notices posted from 1 September 2025 | registered post with acknowledgement due, and speed post | [SCC Online, 5 August 2025](https://www.scconline.com/blog/post/2025/08/05/india-post-to-discontinue-registered-post-september-1/), on the Department of Posts directive: Registered Post merged into Speed Post |
+| A synopsis at the top of the complaint file; the accused's e-mail address and mobile or WhatsApp number, on affidavit | complaints filed from 1 November 2025, the last day the courts had to start applying it | not asked for | [*Sanjabij Tari v. Kishore S. Borcar*, 2025 INSC 1158](https://indiankanoon.org/doc/198100584/), 25 September 2025 |
+
+A court may have asked for the synopsis between 25 September and 1 November 2025. These two dates are in `internal/s138/practice.go`.
+
+Every one of the periods in the first table is a named constant in `internal/s138/periods.go`, carrying the provision it comes from, and **every one is overridable in the tool**. The notice period was fifteen days until the 2002 amendment; set it and the whole docket recomputes, and every printed document states the figures it used. **These periods can change.** Confirm the current figures, and your own facts, with an advocate.
 
 ## Install and run
 
@@ -134,7 +143,7 @@ The statutory rules live in `internal/s138` as pure functions over plain values,
 - **every window boundary** — the day before, the day of and the day after the presentation limit, the demand-notice deadline, the drawer's fifteen days and both the safe and outer complaint deadlines, for a window not yet acted on and for one acted on early, on time, a day late and long past;
 - **the worked authorities** — the dates in *Saketh India* are a test case;
 - **the safety rules** — that an unproved date of service produces the earliest possible deadline, that an impossible sequence of dates is refused rather than computed, that a half-filled periods block in a hand-edited data file normalises to the Act rather than to zero, and that the cascade is pure;
-- **the documents** — that the demand notice contains the demand clause (b) requires, for exactly the cheque amount in figures and in words, and that every document carries the disclaimer and says that nothing has been sent;
+- **the documents** — that the demand notice contains the demand clause (b) requires, for exactly the cheque amount in figures and in words, and that every document carries the disclaimer and says that nothing has been sent; and that the postal service and the synopsis follow the date, on the last day of the old rule and the first day of the new one;
 - **the calendar file** — RFC 5545 line folding at 75 octets, text escaping, all-day event dates, and that a closed window never becomes a reminder;
 - **the HTTP surface** — validation, persistence, recomputation on a chosen date, and the download headers.
 

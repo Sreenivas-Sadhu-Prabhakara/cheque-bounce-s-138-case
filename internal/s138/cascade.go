@@ -375,7 +375,10 @@ func (c *Cascade) addNoticeStep(f Facts, p Periods, asOf, infoReceived Day) {
 		Outer:    outer,
 		Done:     f.NoticeSentDate,
 		Rule:     fmt.Sprintf("memo date + %d days (the proviso runs from the receipt of the bank's information; the memo date is the earlier and safer start)", p.NoticeDays),
-		Action:   "Issue the written demand for the cheque amount on the drawer, by registered post with acknowledgement due and by speed post, and keep the receipts.",
+		Action:   "Issue the written demand for the cheque amount on the drawer, by Speed Post with proof of delivery and acknowledgement, and keep the receipt.",
+	}
+	if registeredPostOpen(f.NoticeSentDate, asOf) {
+		step.Action = "Issue the written demand for the cheque amount on the drawer, by registered post with acknowledgement due and by speed post, and keep the receipts."
 	}
 	if !outer.Equal(safe) {
 		step.Note = fmt.Sprintf("You have recorded the bank's information as received on %s, which would put the window out to %s. Working to %s instead means never having to prove when you opened the bank's letter.",

@@ -69,8 +69,8 @@ const (
 	StatutoryPresentationMonths = 6
 
 	// DeemedServiceDays is NOT a statutory period. It is the working
-	// assumption this tool uses for how long a notice sent by registered post
-	// or speed post takes to reach the drawer, when the actual date of receipt
+	// assumption this tool uses for how long a notice sent by post
+	// takes to reach the drawer, when the actual date of receipt
 	// is not yet known.
 	//
 	// Service matters because proviso (c) runs from "the receipt of the said

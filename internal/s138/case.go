@@ -39,6 +39,10 @@ type Case struct {
 
 	DrawerName    string `json:"drawerName"`
 	DrawerAddress string `json:"drawerAddress"`
+	// The accused's e-mail address and mobile or WhatsApp number go with the
+	// complaint, for electronic summons (see SynopsisFrom).
+	DrawerEmail string `json:"drawerEmail"`
+	DrawerPhone string `json:"drawerPhone"`
 
 	// Consideration is one line on what the cheque was given for — the
 	// liability it was meant to discharge. Section 138 reaches a cheque drawn
@@ -77,6 +81,8 @@ func (c Case) Tidy() Case {
 	c.PayeeAddress = strings.TrimSpace(c.PayeeAddress)
 	c.DrawerName = strings.TrimSpace(c.DrawerName)
 	c.DrawerAddress = strings.TrimSpace(c.DrawerAddress)
+	c.DrawerEmail = strings.TrimSpace(c.DrawerEmail)
+	c.DrawerPhone = strings.TrimSpace(c.DrawerPhone)
 	c.Consideration = strings.TrimSpace(c.Consideration)
 	c.ChequeNo = strings.TrimSpace(c.ChequeNo)
 	c.DraweeBank = strings.TrimSpace(c.DraweeBank)
