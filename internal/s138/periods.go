@@ -75,8 +75,8 @@ const (
 	//
 	// Service matters because proviso (c) runs from "the receipt of the said
 	// notice". Section 27 of the General Clauses Act, 1897 raises a
-	// presumption of service where a notice is properly addressed, prepaid and
-	// posted, and the drawer may rebut it. Until the acknowledgement or the
+	// presumption of service for a notice posted by the service it names
+	// (practice.go has which, by date), and the drawer may rebut it. Until the acknowledgement or the
 	// tracking record comes back, any date used here is a guess — so the
 	// cascade also reports the deadline that assumes the drawer received the
 	// notice on the day it was despatched, which is the earliest the window

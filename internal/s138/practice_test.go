@@ -109,3 +109,91 @@ func TestACaseSavedBeforeTheContactFieldsStillOpens(t *testing.T) {
 		t.Fatalf("old case opened as %+v, %v", c, err)
 	}
 }
+
+// Section 27 of the General Clauses Act names a different service by date.
+func TestThePresumptionOfServiceFollowsTheDateOfPosting(t *testing.T) {
+	for _, tt := range []struct{ sent, heading, presumption, receipt string }{
+		{"2025-08-31", "BY REGISTERED POST WITH ACKNOWLEDGEMENT DUE", "prepaid and posted by registered post", "for the registered post and the speed post"},
+		{"2025-09-01", "BY SPEED POST WITH PROOF OF DELIVERY", "Do not count on a presumption of service", "the Speed Post receipt, with"},
+		{"2025-12-19", "BY SPEED POST WITH PROOF OF DELIVERY", "Do not count on a presumption of service", "the Speed Post receipt, with"},
+		{"2025-12-20", "BY SPEED POST WITH REGISTRATION", "posted by speed post with registration", "receipt showing the Registration service"},
+	} {
+		c := lateCase(t, tt.sent)
+		asOf := mustDay(t, tt.sent)
+		cas := c.Cascade(DefaultPeriods(), asOf)
+		if out := DemandNotice(testOffice(), c, cas, asOf); !has(out, tt.heading) {
+			t.Errorf("notice of %s is not headed %q", tt.sent, tt.heading)
+		}
+		out := ComplaintParticulars(testOffice(), c, cas, asOf)
+		for _, want := range []string{tt.presumption, tt.receipt} {
+			if !has(out, want) {
+				t.Errorf("particulars for a notice of %s do not say %q", tt.sent, want)
+			}
+		}
+		for _, line := range strings.Split(out, "\n") {
+			if !fitsPage(line) {
+				t.Errorf("line too long: %q", line)
+			}
+		}
+	}
+	c := lateCase(t, "")
+	c.MemoDate = mustDay(t, "2026-12-01")
+	asOf := mustDay(t, "2026-12-22")
+	cas := c.Cascade(DefaultPeriods(), asOf)
+	if step, _ := cas.Step("notice"); !strings.Contains(step.Action, "with the Registration service") {
+		t.Errorf("a notice still to be posted: %q", step.Action)
+	}
+	if !has(DemandNotice(testOffice(), c, cas, asOf), "WITH THE REGISTRATION SERVICE") {
+		t.Error("the checklist before posting does not ask for Registration")
+	}
+}
+
+func TestSpeedPostWithRegistrationIsNotTakenForRegisteredPost(t *testing.T) {
+	asOf := mustDay(t, "2026-12-22")
+	c := lateCase(t, "2026-01-05")
+	for mode, flagged := range map[string]bool{"Speed Post with Registration": false, "Registered post with A/D": true} {
+		c.NoticeMode = mode
+		cas := c.Cascade(DefaultPeriods(), asOf)
+		if got := has(ComplaintParticulars(testOffice(), c, cas, asOf), "CHECK THE MODE"); got != flagged {
+			t.Errorf("mode %q questioned = %v, want %v", mode, got, flagged)
+		}
+		if has(AnnexureChecklist(testOffice(), c, cas, asOf), "additional mode") {
+			t.Errorf("mode %q is called an additional mode", mode)
+		}
+	}
+}
+
+func TestACopyOfAPostedNoticeKeepsItsDate(t *testing.T) {
+	asOf := mustDay(t, "2026-12-22")
+	c := lateCase(t, "2025-08-31")
+	out := DemandNotice(testOffice(), c, c.Cascade(DefaultPeriods(), asOf), asOf)
+	if !has(out, "Date: 31 August 2025") || has(out, "Date: 22 December 2026") {
+		t.Error("a notice posted on 31 August 2025 is printed with another date")
+	}
+}
+
+func TestANoticeAfterTheThirtyDaysSaysSo(t *testing.T) {
+	c := lateCase(t, "")
+	c.MemoDate = mustDay(t, "2026-11-21")
+	for _, tt := range []struct {
+		asOf string
+		late bool
+	}{{"2026-12-21", false}, {"2026-12-22", true}} {
+		asOf := mustDay(t, tt.asOf)
+		out := DemandNotice(testOffice(), c, c.Cascade(DefaultPeriods(), asOf), asOf)
+		if has(out, "DO NOT RELY ON THIS NOTICE") != tt.late {
+			t.Errorf("on %s: warned = %v, want %v", tt.asOf, !tt.late, tt.late)
+		}
+	}
+}
+
+func TestTheComplaintStepAsksForTheSynopsis(t *testing.T) {
+	for filed, want := range map[string]bool{"2025-10-31": false, "2025-11-01": true, "": true} {
+		c := lateCase(t, "2025-09-05")
+		c.ComplaintFiledDate = mustDay(t, filed)
+		step, _ := c.Cascade(DefaultPeriods(), mustDay(t, "2026-12-22")).Step("complaint")
+		if strings.Contains(step.Action, "synopsis") != want {
+			t.Errorf("filed %q: %q", filed, step.Action)
+		}
+	}
+}

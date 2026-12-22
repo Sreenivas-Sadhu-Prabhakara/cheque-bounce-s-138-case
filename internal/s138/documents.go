@@ -182,10 +182,13 @@ func DemandNotice(o Office, c Case, cas Cascade, asOf Day) string {
 	words := AmountInWords(c.Amount)
 	payee := Or(c.PayeeName, "[ your client's full name ]")
 
-	if registeredPostOpen(c.NoticeSentDate, asOf) {
+	switch {
+	case registeredPostOpen(c.NoticeSentDate, asOf):
 		d.line("BY REGISTERED POST WITH ACKNOWLEDGEMENT DUE")
 		d.line("AND BY SPEED POST")
-	} else {
+	case needsRegistration(c.NoticeSentDate, asOf):
+		d.line("BY SPEED POST WITH REGISTRATION AND PROOF OF DELIVERY")
+	default:
 		d.line("BY SPEED POST WITH PROOF OF DELIVERY AND ACKNOWLEDGEMENT")
 	}
 	d.blank()
@@ -206,12 +209,17 @@ func DemandNotice(o Office, c Case, cas Cascade, asOf Day) string {
 		d.wrapped("", contact)
 	}
 	d.blank()
+	// A copy of a notice that has gone out keeps the date it went out on.
+	dated := asOf
+	if !c.NoticeSentDate.IsZero() {
+		dated = c.NoticeSentDate
+	}
 	ref := Or(c.Ref, "[ your file reference ]")
-	if oneLine := fmt.Sprintf("Ref: %-30s Date: %s", ref, asOf.Pretty()); len([]rune(oneLine)) <= docWidth {
+	if oneLine := fmt.Sprintf("Ref: %-30s Date: %s", ref, dated.Pretty()); len([]rune(oneLine)) <= docWidth {
 		d.line(oneLine)
 	} else {
 		d.wrapped("Ref:  ", ref)
-		d.f("Date: %s", asOf.Pretty())
+		d.f("Date: %s", dated.Pretty())
 	}
 	d.blank()
 	d.line("To,")
@@ -298,6 +306,9 @@ func DemandNotice(o Office, c Case, cas Cascade, asOf Day) string {
 func noticeChecklist(c Case, cas Cascade, asOf Day) []string {
 	notice, _ := cas.Step("notice")
 	post := "Post it by Speed Post, and ask at the counter for delivery to the addressee only, with proof of delivery and acknowledgement. Registered Post ended as a separate service on " + RegisteredPostEnded.Pretty() + ". Keep the receipt, the tracking printout and the proof of delivery. They are the proof of service the whole case stands on."
+	if needsRegistration(c.NoticeSentDate, asOf) {
+		post = "Post it by Speed Post WITH THE REGISTRATION SERVICE and proof of delivery. Ask for Registration at the counter and check that the receipt shows it: the item then goes only to the addressee or a person the addressee has authorised, and since " + RegistrationFrom.Pretty() + " the presumption of service in section 27 of the General Clauses Act, 1897 is for speed post with registration, not for plain Speed Post. Keep the receipt, the tracking printout and the proof of delivery. They are the proof of service the whole case stands on."
+	}
 	if registeredPostOpen(c.NoticeSentDate, asOf) {
 		post = "Post it by registered post with acknowledgement due AND by speed post, and keep the receipts, the tracking printouts and the acknowledgement card. Those receipts are the proof of service the whole case stands on."
 	}
@@ -308,6 +319,9 @@ func noticeChecklist(c Case, cas Cascade, asOf Day) []string {
 		"Where the drawer is a company, firm or LLP, name the company as the first addressee and name the signatories and the persons in charge separately — section 141 reaches them, but only if they are put on notice and arraigned.",
 		post,
 		"Attach nothing that contradicts the notice, and keep an office copy signed and dated.",
+	}
+	if notice.State == StateMissed {
+		out = append(append([]string{"DO NOT RELY ON THIS NOTICE."}, cas.Fatal...), out...)
 	}
 	if c.MemoReason == "" {
 		out = append(out, "Fill in the reason printed on the return memo, word for word. \"Funds insufficient\", \"exceeds arrangement\", \"payment stopped by drawer\" and \"account closed\" are all within section 138; a memo returned for a technical reason may not be.")
@@ -538,13 +552,13 @@ func ComplaintParticulars(o Office, c Case, cas Cascade, asOf Day) string {
 
 	d.line("5.  THE DEMAND NOTICE")
 	d.kvd("    Despatched on", c.NoticeSentDate)
-	d.kv("    Mode", Or(c.NoticeMode, "[ Speed Post, courier, email — as the receipt shows ]"))
-	if !c.NoticeSentDate.IsZero() && !registeredPostOpen(c.NoticeSentDate, asOf) && strings.Contains(strings.ToLower(c.NoticeMode), "regist") {
+	d.kv("    Mode", Or(c.NoticeMode, "[ Speed Post with Registration, courier, email — as the receipt shows ]"))
+	if !c.NoticeSentDate.IsZero() && !registeredPostOpen(c.NoticeSentDate, asOf) && strings.Contains(strings.ToLower(c.NoticeMode), "registered") {
 		d.wrapped("    ", "CHECK THE MODE: Registered Post ended as a separate service on "+RegisteredPostEnded.Pretty()+", before this notice went out. Record the service printed on the receipt.")
 	}
 	d.kvd("    Received by the drawer on", c.NoticeServedDate)
 	if cas.ServiceBasis == "deemed" {
-		d.wrapped("    ", fmt.Sprintf("Service is not yet proved. The dates below assume receipt on %s, being despatch plus %d days in the post — this tool's assumption, not a statutory period. Section 27 of the General Clauses Act, 1897 raises a presumption of service where the notice was properly addressed, prepaid and posted; the drawer may rebut it.", cas.ServiceDate.Pretty(), cas.Periods.DeemedServiceDays))
+		d.wrapped("    ", fmt.Sprintf("Service is not yet proved. The dates below assume receipt on %s, being despatch plus %d days in the post — this tool's assumption, not a statutory period. %s", cas.ServiceDate.Pretty(), cas.Periods.DeemedServiceDays, presumptionOfService(c.NoticeSentDate)))
 	}
 	d.blank()
 
@@ -642,6 +656,9 @@ func AnnexureChecklist(o Office, c Case, cas Cascade, asOf Day) string {
 func annexures(c Case, asOf Day) []string {
 	receipts := "ESSENTIAL — the Speed Post receipt, with the article number legible."
 	delivery := "ESSENTIAL — the proof of delivery or acknowledgement, the tracking record, or the returned unclaimed envelope with the postal endorsement intact. Do not open a returned envelope."
+	if needsRegistration(c.NoticeSentDate, asOf) {
+		receipts = "ESSENTIAL — the Speed Post receipt showing the Registration service, with the article number legible."
+	}
 	if registeredPostOpen(c.NoticeSentDate, asOf) {
 		receipts = "ESSENTIAL — the postal receipts for the registered post and the speed post, with the article numbers legible."
 		delivery = "ESSENTIAL — the acknowledgement card, the delivery or tracking record, or the returned unclaimed envelope with the postal endorsement intact. Do not open a returned envelope."
@@ -667,7 +684,7 @@ func annexures(c Case, asOf Day) []string {
 		"A copy of this deadline schedule, so the limitation position on the file is on the file.",
 	)
 	if c.NoticeMode != "" {
-		items = append(items, "Proof of the additional mode used ("+c.NoticeMode+"): the courier's delivery record, or the sent copy and delivery report of the email.")
+		items = append(items, "Proof of the mode you recorded ("+c.NoticeMode+"): the postal or courier delivery record, or for an email the sent copy and the delivery report.")
 	}
 	return items
 }

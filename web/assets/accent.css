@@ -1,1 +1,3 @@
 :root{--tool:#6d28d9}
+/* The sticky bar would cover the first line of a card scrolled into view. */
+#docCard,#cascadeCard,#formCard{scroll-margin-top:72px}

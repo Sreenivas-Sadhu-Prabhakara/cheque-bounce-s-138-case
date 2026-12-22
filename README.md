@@ -66,7 +66,7 @@ civil suit on the cheque              22 December 2026   (+3 years)
 
 Two further things the tool does because the law makes them matter:
 
-**Service.** Clause (c) runs from the drawer's *receipt* of the notice, and until the acknowledgement comes back that date is a guess. If the drawer received it sooner than assumed, the complaint window closes sooner too — so the tool also computes the deadline on the assumption that the notice arrived the day it was posted, and tells you to work to that. A complaint filed by it is in time whatever the court later finds about service. Section 27 of the General Clauses Act raises a presumption of service on a properly addressed, prepaid and posted notice; the drawer may rebut it.
+**Service.** Clause (c) runs from the drawer's *receipt* of the notice, and until the acknowledgement comes back that date is a guess. If the drawer received it sooner than assumed, the complaint window closes sooner too — so the tool also computes the deadline on the assumption that the notice arrived the day it was posted, and tells you to work to that. A complaint filed by it is in time whatever the court later finds about service. Section 27 of the General Clauses Act raises a presumption of service on a properly addressed and prepaid notice posted by the service the section names; the drawer may rebut it. Since 20 December 2025 that service is speed post **with registration**, not plain Speed Post.
 
 **What is left when a window has gone.** A missed section 138 window is not necessarily a lost debt, and the tool prints the alternatives rather than just saying "too late": a cheque still within its validity can be presented again and a fresh dishonour gives a fresh cause of action (*MSR Leathers v. S. Palaniappan*, (2013) 1 SCC 177); the civil suit on the cheque runs for three years; the proviso to section 142(1)(b) lets a court take cognizance after the period on sufficient cause being shown; and section 147 makes the offence compoundable.
 
@@ -85,14 +85,15 @@ Two further things the tool does because the law makes them matter:
 | Interim compensation | up to 20% of the cheque | s.143A (inserted 2018) |
 | Appeal deposit | at least 20% | s.148 (inserted 2018) |
 
-Two rules of practice changed in 2025. The documents pick the wording by the date of the notice or the filing:
+Three rules changed in 2025. The documents pick the wording by the date of the notice or the filing:
 
 | Rule | From | Before | Source |
 | --- | --- | --- | --- |
 | The notice goes by Speed Post with proof of delivery and acknowledgement | notices posted from 1 September 2025 | registered post with acknowledgement due, and speed post | [SCC Online, 5 August 2025](https://www.scconline.com/blog/post/2025/08/05/india-post-to-discontinue-registered-post-september-1/), on the Department of Posts directive: Registered Post merged into Speed Post |
+| The presumption of service in section 27 of the General Clauses Act, 1897 is for "speed post with registration", so the notice goes by Speed Post with the Registration service | notices posted from 20 December 2025 | "registered post" | Repealing and Amending Act, 2025 (37 of 2025), Second Schedule, [Gazette of India, 21 December 2025](https://bombaychamber.com/wp-content/uploads/2025/12/The-Repealing-and-Amendment-Act-2025.pdf) (copy) |
 | A synopsis at the top of the complaint file; the accused's e-mail address and mobile or WhatsApp number, on affidavit | complaints filed from 1 November 2025, the last day the courts had to start applying it | not asked for | [*Sanjabij Tari v. Kishore S. Borcar*, 2025 INSC 1158](https://indiankanoon.org/doc/198100584/), 25 September 2025 |
 
-A court may have asked for the synopsis between 25 September and 1 November 2025. These two dates are in `internal/s138/practice.go`.
+A court may have asked for the synopsis between 25 September and 1 November 2025. For a notice posted between 1 September and 19 December 2025 the section still named a service that had ended, and the [Allahabad High Court](https://www.livelaw.in/high-court/allahabad-high-court/notice-us-148-282-income-tax-act-must-be-deliver-to-addressee-personally-by-registered-post-speed-post-to-complete-service-us-27-allahabad-high-court-305208) refused the presumption for Speed Post in a tax case; the tool says to rely on the proof of delivery. These dates are in `internal/s138/practice.go`.
 
 Every one of the periods in the first table is a named constant in `internal/s138/periods.go`, carrying the provision it comes from, and **every one is overridable in the tool**. The notice period was fifteen days until the 2002 amendment; set it and the whole docket recomputes, and every printed document states the figures it used. **These periods can change.** Confirm the current figures, and your own facts, with an advocate.
 
@@ -124,7 +125,7 @@ Then open <http://127.0.0.1:8080/>. Press Ctrl+C to stop.
 
 ## Where your data is stored
 
-In the one JSON file named by `-data`, on your own machine. It holds your own details, the periods you are computing on and your cases, written atomically (temporary file, then rename) so an interrupted save cannot truncate a docket. A file that exists but cannot be parsed is an error rather than something to overwrite: a litigation docket is not the tool's to discard. You can read and edit the file in any text editor, and backing it up means copying one file.
+In the one JSON file named by `-data`, on your own machine. It holds your own details, the periods you are computing on and your cases, including the drawer's name, address, e-mail address and phone number. The file is not encrypted: anyone who can open it on this machine can read it. It is written atomically (temporary file, then rename) so an interrupted save cannot truncate a docket. A file that exists but cannot be parsed is an error rather than something to overwrite: a litigation docket is not the tool's to discard. You can read and edit the file in any text editor, and backing it up means copying one file.
 
 No account, no server, no telemetry, no analytics, no fonts or scripts from anywhere else. The tool makes **no outbound connections of any kind** — the only network traffic is your own browser talking to the binary on 127.0.0.1. The reminders are an iCalendar file you download and import yourself. A tool holding privileged client material has no business reaching out to anyone, and this one has no code that could.
 
@@ -143,7 +144,7 @@ The statutory rules live in `internal/s138` as pure functions over plain values,
 - **every window boundary** — the day before, the day of and the day after the presentation limit, the demand-notice deadline, the drawer's fifteen days and both the safe and outer complaint deadlines, for a window not yet acted on and for one acted on early, on time, a day late and long past;
 - **the worked authorities** — the dates in *Saketh India* are a test case;
 - **the safety rules** — that an unproved date of service produces the earliest possible deadline, that an impossible sequence of dates is refused rather than computed, that a half-filled periods block in a hand-edited data file normalises to the Act rather than to zero, and that the cascade is pure;
-- **the documents** — that the demand notice contains the demand clause (b) requires, for exactly the cheque amount in figures and in words, and that every document carries the disclaimer and says that nothing has been sent; and that the postal service and the synopsis follow the date, on the last day of the old rule and the first day of the new one;
+- **the documents** — that the demand notice contains the demand clause (b) requires, for exactly the cheque amount in figures and in words, and that every document carries the disclaimer and says that nothing has been sent; and that the postal service, the presumption of service and the synopsis follow the date, on the last day of the old rule and the first day of the new one;
 - **the calendar file** — RFC 5545 line folding at 75 octets, text escaping, all-day event dates, and that a closed window never becomes a reminder;
 - **the HTTP surface** — validation, persistence, recomputation on a chosen date, and the download headers.
 

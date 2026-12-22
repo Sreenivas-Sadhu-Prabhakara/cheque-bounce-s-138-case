@@ -68,6 +68,7 @@
     box.textContent = text;
     box.hidden = false;
     if (messageTimer) window.clearTimeout(messageTimer);
+    if (isError) box.scrollIntoView({ block: "center" });
     if (!isError) {
       messageTimer = window.setTimeout(function () { box.hidden = true; }, 6000);
     }
@@ -370,8 +371,26 @@
       .catch(fail);
   }
 
+  /* Print the document on its own: the rest of the page names other clients. */
+  function printDocument() {
+    var hidden = [];
+    $("message").hidden = true;
+    var blocks = document.querySelectorAll("main section");
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i] === $("docCard") || blocks[i].hidden) continue;
+      blocks[i].hidden = true;
+      hidden.push(blocks[i]);
+    }
+    function restore() {
+      hidden.forEach(function (block) { block.hidden = false; });
+      hidden = [];
+    }
+    window.addEventListener("afterprint", restore, { once: true });
+    window.print();
+  }
+
   function wireDocCard() {
-    $("printDoc").addEventListener("click", function () { window.print(); });
+    $("printDoc").addEventListener("click", printDocument);
     $("closeDoc").addEventListener("click", function () { $("docCard").hidden = true; });
     $("copyDoc").addEventListener("click", function () {
       var text = $("docText").textContent;

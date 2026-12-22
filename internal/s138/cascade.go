@@ -377,6 +377,9 @@ func (c *Cascade) addNoticeStep(f Facts, p Periods, asOf, infoReceived Day) {
 		Rule:     fmt.Sprintf("memo date + %d days (the proviso runs from the receipt of the bank's information; the memo date is the earlier and safer start)", p.NoticeDays),
 		Action:   "Issue the written demand for the cheque amount on the drawer, by Speed Post with proof of delivery and acknowledgement, and keep the receipt.",
 	}
+	if needsRegistration(f.NoticeSentDate, asOf) {
+		step.Action = "Issue the written demand for the cheque amount on the drawer, by Speed Post with the Registration service and proof of delivery, and keep the receipt."
+	}
 	if registeredPostOpen(f.NoticeSentDate, asOf) {
 		step.Action = "Issue the written demand for the cheque amount on the drawer, by registered post with acknowledgement due and by speed post, and keep the receipts."
 	}
@@ -472,6 +475,9 @@ func (c *Cascade) addComplaintStep(f Facts, p Periods, asOf, service Day, basis 
 		Rule:     fmt.Sprintf("one calendar month from the expiry of the drawer's %d days — a calendar month, not %d days", p.PaymentDays, 30),
 		Action:   "File the written complaint, with the affidavit, before the Metropolitan Magistrate or Judicial Magistrate of the first class with jurisdiction.",
 		Done:     f.ComplaintFiledDate,
+	}
+	if needsSynopsis(f.ComplaintFiledDate, asOf) {
+		step.Action += " Put the synopsis the Supreme Court requires right after the index, and give the drawer's e-mail address and mobile or WhatsApp number on affidavit."
 	}
 
 	if basis == "unknown" {

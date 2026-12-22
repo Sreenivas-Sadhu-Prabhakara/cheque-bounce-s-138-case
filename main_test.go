@@ -565,3 +565,13 @@ func TestBodiesAreCapped(t *testing.T) {
 		t.Errorf("an oversized body = %d, want 400", rec.Code)
 	}
 }
+
+// Printing used to print the whole page: every client in the docket, and the
+// notice somewhere in the middle.
+func TestPrintButtonPrintsTheDocumentAlone(t *testing.T) {
+	h, _, _ := newTestServer(t)
+	js := do(t, h, "GET", "/assets/app.js", "").Body.String()
+	if !strings.Contains(js, `$("printDoc").addEventListener("click", printDocument)`) {
+		t.Error("the Print button does not go through printDocument, which hides the rest of the page")
+	}
+}
